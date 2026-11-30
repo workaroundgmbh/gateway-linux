@@ -4868,7 +4868,12 @@ static inline int l2cap_conn_param_update_req(struct l2cap_conn *conn,
 
 	memset(&rsp, 0, sizeof(rsp));
 
-	err = hci_check_conn_params(min, max, latency, to_multiplier);
+	/* Accept any maximum latency and
+	   refuse any minimum interval less than 50ms */
+	if (min < 40)
+		err = -EINVAL;
+	else
+		err = hci_check_conn_params(min, max, latency, to_multiplier);
 	if (err)
 		rsp.result = cpu_to_le16(L2CAP_CONN_PARAM_REJECTED);
 	else
