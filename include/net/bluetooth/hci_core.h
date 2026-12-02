@@ -416,6 +416,8 @@ struct hci_dev {
 	__u16		le_scan_window_connect;
 	__u16		le_conn_min_interval;
 	__u16		le_conn_max_interval;
+	/* Low 16 bits: minimum CE length; high 16 bits: maximum, in 0.625 ms. */
+	__u32		le_conn_ce_len;
 	__u16		le_conn_latency;
 	__u16		le_supv_timeout;
 	__u16		le_def_tx_len;
@@ -2485,6 +2487,15 @@ void mgmt_adv_monitor_device_lost(struct hci_dev *hdev, u16 handle,
 				  bdaddr_t *bdaddr, u8 addr_type);
 
 int hci_abort_conn(struct hci_conn *conn, u8 reason);
+static inline void hci_le_conn_set_ce_len(struct hci_dev *hdev,
+					__le16 *min, __le16 *max)
+{
+	u32 ce_len = READ_ONCE(hdev->le_conn_ce_len);
+
+	*min = cpu_to_le16(ce_len & 0xffff);
+	*max = cpu_to_le16(ce_len >> 16);
+}
+
 u8 hci_le_conn_update(struct hci_conn *conn, u16 min, u16 max, u16 latency,
 		      u16 to_multiplier);
 void hci_le_start_enc(struct hci_conn *conn, __le16 ediv, __le64 rand,

@@ -919,6 +919,64 @@ static int conn_max_interval_get(void *data, u64 *val)
 DEFINE_DEBUGFS_ATTRIBUTE(conn_max_interval_fops, conn_max_interval_get,
 			  conn_max_interval_set, "%llu\n");
 
+static int conn_min_ce_len_set(void *data, u64 val)
+{
+	struct hci_dev *hdev = data;
+
+	hci_dev_lock(hdev);
+	if (val > 0xffff || val > (hdev->le_conn_ce_len >> 16)) {
+		hci_dev_unlock(hdev);
+		return -EINVAL;
+	}
+
+	WRITE_ONCE(hdev->le_conn_ce_len,
+		   (hdev->le_conn_ce_len & 0xffff0000) | (u32)val);
+	hci_dev_unlock(hdev);
+
+	return 0;
+}
+
+static int conn_min_ce_len_get(void *data, u64 *val)
+{
+	struct hci_dev *hdev = data;
+
+	*val = READ_ONCE(hdev->le_conn_ce_len) & 0xffff;
+
+	return 0;
+}
+
+DEFINE_DEBUGFS_ATTRIBUTE(conn_min_ce_len_fops, conn_min_ce_len_get,
+			 conn_min_ce_len_set, "%llu\n");
+
+static int conn_max_ce_len_set(void *data, u64 val)
+{
+	struct hci_dev *hdev = data;
+
+	hci_dev_lock(hdev);
+	if (val > 0xffff || val < (hdev->le_conn_ce_len & 0xffff)) {
+		hci_dev_unlock(hdev);
+		return -EINVAL;
+	}
+
+	WRITE_ONCE(hdev->le_conn_ce_len,
+		   ((u32)val << 16) | (hdev->le_conn_ce_len & 0xffff));
+	hci_dev_unlock(hdev);
+
+	return 0;
+}
+
+static int conn_max_ce_len_get(void *data, u64 *val)
+{
+	struct hci_dev *hdev = data;
+
+	*val = READ_ONCE(hdev->le_conn_ce_len) >> 16;
+
+	return 0;
+}
+
+DEFINE_DEBUGFS_ATTRIBUTE(conn_max_ce_len_fops, conn_max_ce_len_get,
+			 conn_max_ce_len_set, "%llu\n");
+
 static int conn_latency_set(void *data, u64 val)
 {
 	struct hci_dev *hdev = data;
@@ -1238,6 +1296,10 @@ void hci_debugfs_create_le(struct hci_dev *hdev)
 			    &conn_min_interval_fops);
 	debugfs_create_file("conn_max_interval", 0644, hdev->debugfs, hdev,
 			    &conn_max_interval_fops);
+	debugfs_create_file("conn_min_ce_len", 0644, hdev->debugfs, hdev,
+			    &conn_min_ce_len_fops);
+	debugfs_create_file("conn_max_ce_len", 0644, hdev->debugfs, hdev,
+			    &conn_max_ce_len_fops);
 	debugfs_create_file("conn_latency", 0644, hdev->debugfs, hdev,
 			    &conn_latency_fops);
 	debugfs_create_file("supervision_timeout", 0644, hdev->debugfs, hdev,

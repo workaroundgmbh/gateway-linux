@@ -1,0 +1,25 @@
+What:		/sys/kernel/debug/bluetooth/hci*/conn_min_ce_len
+What:		/sys/kernel/debug/bluetooth/hci*/conn_max_ce_len
+Date:		December 2026
+Contact:	linux-bluetooth@vger.kernel.org
+Description:
+		Read/write minimum and maximum LE connection-event-length hints,
+		in units of 0.625 ms. Values range from 0 to 65535, with the
+		minimum no greater than the maximum. Both default to zero,
+		preserving the controller's existing scheduling behavior.
+
+		The hints apply to subsequent LE Create Connection, LE Extended
+		Create Connection, LE Connection Update, and LE Remote Connection
+		Parameter Request Reply commands on this controller. Writing
+		these files does not send an HCI command or update existing
+		connections immediately. Set them before reconnecting both peers
+		for a multi-connection scheduling experiment.
+
+		These are advisory hints, not airtime reservations. A controller
+		may ignore them. They do not change the connection interval,
+		peripheral latency, or supervision timeout. Values are volatile
+		and reset when the HCI device is recreated.
+
+		For a 10-15 ms experiment at a 50 ms connection interval, write
+		24 to conn_max_ce_len, then 16 to conn_min_ce_len. To restore the
+		default, write zero to conn_min_ce_len, then conn_max_ce_len.
