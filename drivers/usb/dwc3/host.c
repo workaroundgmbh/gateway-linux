@@ -131,7 +131,7 @@ int dwc3_host_init(struct dwc3 *dwc)
 {
 	struct platform_device	*pdev = to_platform_device(dwc->dev);
 	struct xhci_plat_priv	xhci_priv = dwc3_xhci_plat_quirk;
-	struct property_entry	props[6];
+	struct property_entry	props[7];
 	struct platform_device	*xhci;
 	int			ret, irq;
 	int			prop_idx = 0;
